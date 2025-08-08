@@ -4,7 +4,10 @@ import java.time.LocalTime;
 
 /**
  * Represents a single log entry from the CSV log file.
+ * 
  * Each entry contains timestamp, job description, status (START/END), and process ID.
+ * 
+ * @TODO: Use Lombok annotations to reduce boilerplate code (or a Recred?)
  */
 public class LogEntry {
     private LocalTime timestamp;

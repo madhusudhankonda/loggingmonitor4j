@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * Service responsible for tracking job executions and calculating their durations.
@@ -15,6 +16,12 @@ import java.util.Map;
  */
 @Service
 public class JobTracker {
+
+    Logger logger = Logger.getLogger(JobTracker.class.getName());
+
+    // we create two data structures:
+    // 1. Map to track active jobs by process ID - ActiveJobs as Map<String, JobExecution>
+    // 2. List to store completed job executions - CompletedJobs as List<JobExecution>
     
     // Map to track active jobs by process ID
     private final Map<String, JobExecution> activeJobs = new HashMap<>();
@@ -75,11 +82,13 @@ public class JobTracker {
         // Create new job execution
         JobExecution jobExecution = new JobExecution(processId, entry.getJobDescription());
         jobExecution.setStartTime(entry.getTimestamp());
+
+        // Add to active jobs
         activeJobs.put(processId, jobExecution);
     }
 
     /**
-     * Handles a job END event by completing the corresponding JobExecution.
+     * here's where we handles a job END event by completing the corresponding JobExecution.
      * 
      * @param entry the END log entry
      * @param processId the process ID of the job
@@ -88,7 +97,7 @@ public class JobTracker {
         JobExecution jobExecution = activeJobs.get(processId);
         
         if (jobExecution == null) {
-            System.err.printf("Warning: No active job found for process ID %s (END event)%n", processId);
+            logger.warning(String.format("Warning: No active job found for process ID %s (END event)%n", processId));
             return;
         }
         
@@ -97,8 +106,8 @@ public class JobTracker {
         
         // Verify job description matches
         if (!jobExecution.getJobDescription().equals(entry.getJobDescription())) {
-            System.err.printf("Warning: Job description mismatch for process ID %s. Start: '%s', End: '%s'%n",
-                processId, jobExecution.getJobDescription(), entry.getJobDescription());
+            logger.warning(String.format("Warning: Job description mismatch for process ID %s. Start: '%s', End: '%s'%n",
+                processId, jobExecution.getJobDescription(), entry.getJobDescription()));
         }
         
         // Move to completed jobs

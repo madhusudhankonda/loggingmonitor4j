@@ -6,18 +6,34 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
- * Main service that orchestrates log monitoring operations.
- * Coordinates between LogParser, JobTracker, and AlertService to provide complete log monitoring functionality.
+ * The LogMonitorService is the main service that orchestrates the entire log monitring operations.
+ * 
+ * It 
+ * - coordinates between LogParser, JobTracker, and AlertService 
+ * - Provides complete log monitoring functionality.
  */
+
+ 
 @Service
 public class LogMonitorService {
 
+    Logger logger = Logger.getLogger(LogMonitorService.class.getName());
+
+    // Dependencies for parsing logs, tracking jobs, and generating alerts
     private final LogParser logParser;
     private final JobTracker jobTracker;
     private final AlertService alertService;
 
+    /**
+     * Constructor to inject dependencies.
+     * 
+     * @param logParser the service responsible for parsing log files
+     * @param jobTracker the service responsible for tracking job executions
+     * @param alertService the service responsible for generating alerts based on job durations
+     */
     public LogMonitorService(LogParser logParser, JobTracker jobTracker, AlertService alertService) {
         this.logParser = logParser;
         this.jobTracker = jobTracker;
@@ -25,36 +41,36 @@ public class LogMonitorService {
     }
 
     /**
-     * Monitors a log file and generates a comprehensive report.
      * This is the main entry point for log monitoring functionality.
+     * Monitors a log file and generates a comprehensive report.
      * 
-     * @param logFilePath path to the log file to monitor
+     * @param logFilePath path to the log file to monitor - local file path
      * @return monitoring report with job statistics and alerts
      * @throws IOException if log file cannot be read
      */
     public MonitoringReport monitorLogFile(String logFilePath) throws IOException {
-        System.out.println("=== Log Monitoring Report ===");
-        System.out.printf("Processing log file: %s%n%n", logFilePath);
+        logger.info("=== Log Monitoring Report ===");
+        logger.info(String.format("Processing log file: %s%n%n", logFilePath));
 
         // Step 1: Parse the log file
         List<LogEntry> logEntries = logParser.parseLogFile(logFilePath);
-        System.out.printf("Parsed %d log entries%n", logEntries.size());
+        logger.info(String.format("Parsed %d log entries%n", logEntries.size()));
 
         // Step 2: Track job executions
         List<JobExecution> completedJobs = jobTracker.trackJobs(logEntries);
-        System.out.printf("Tracked %d completed jobs%n", completedJobs.size());
+        logger.info(String.format("Tracked %d completed jobs%n", completedJobs.size()));
 
         if (jobTracker.getActiveJobCount() > 0) {
-            System.out.printf("Warning: %d jobs are still active (never ended)%n", jobTracker.getActiveJobCount());
+            logger.warning(String.format("Warning: %d jobs are still active (never ended)%n", jobTracker.getActiveJobCount()));
         }
 
-        System.out.println("\n=== Job Execution Details ===");
+        logger.info("\n=== Job Execution Details ===");
 
         // Step 3: Generate alerts and report
         AlertService.AlertSummary alertSummary = alertService.processAlerts(completedJobs);
 
-        System.out.println("\n=== Summary ===");
-        System.out.println(alertSummary);
+        logger.info("\n=== Summary ===");
+        logger.info(alertSummary.toString());
 
         return new MonitoringReport(logEntries.size(), completedJobs, alertSummary);
     }

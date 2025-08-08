@@ -6,12 +6,28 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.core.env.Environment;
 
+/**
+ * Main application class for the Log Monitor service.
+ * 
+ * This application monitors log files for job execution durations 
+ * and generates alerts based on thresholds.
+ * 
+ * @author Madhusudhan Konda
+ */
+
+
 @SpringBootApplication
 public class LogmonitorApplication implements CommandLineRunner {
 
 	private final LogMonitorService logMonitorService;
 	private final Environment environment;
 
+	/**
+	 * Constructor to inject dependencies.
+	 * 
+	 * @param logMonitorService the service responsible for monitoring logs
+	 * @param environment the Spring environment to check active profiles
+	 */
 	public LogmonitorApplication(LogMonitorService logMonitorService, Environment environment) {
 		this.logMonitorService = logMonitorService;
 		this.environment = environment;
@@ -23,36 +39,18 @@ public class LogmonitorApplication implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) throws Exception {
-		// Don't run the log monitoring during tests
-		if (isTestEnvironment()) {
-			return;
-		}
 		
 		// Default log file path - can be overridden via command line arguments
+		// we are assuming the log file is named "logs.log" in the current directory
 		String logFilePath = args.length > 0 ? args[0] : "logs.log";
 		
 		try {
 			LogMonitorService.MonitoringReport report = logMonitorService.monitorLogFile(logFilePath);
 			
-			// Exit with appropriate code based on monitoring results
-			if (report.hasErrors()) {
-				System.exit(2); // Exit code 2 for errors
-			} else if (report.hasWarnings()) {
-				System.exit(1); // Exit code 1 for warnings
-			} else {
-				System.exit(0); // Exit code 0 for success
-			}
+			System.out.println(report);
 		} catch (Exception e) {
 			System.err.printf("Error processing log file: %s%n", e.getMessage());
 			e.printStackTrace();
-			System.exit(3); // Exit code 3 for application errors
 		}
 	}
-
-	private boolean isTestEnvironment() {
-		// Check if we're running in test mode
-		return environment.getProperty("spring.profiles.active", "").contains("test") ||
-			   Boolean.parseBoolean(environment.getProperty("spring.test.context.cache.maxSize", "false"));
-	}
-
 }

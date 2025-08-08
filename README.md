@@ -43,7 +43,7 @@ The application handles both **scheduled tasks** and **background jobs**, automa
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/logmonitor.git
+git clone https://github.com/madhusudhankonda/logmonitor.git
 cd logmonitor
 
 # Build the application
@@ -131,25 +131,6 @@ Shortest job: scheduled task 032 (PID: 37980) - 0 minutes
 Average job duration: 8.2 minutes
 ```
 
-## Exit Codes
-
-The application uses standard exit codes for automation and monitoring:
-
-- **0**: Success (no warnings or errors)
-- **1**: Warnings detected (jobs over 5 minutes)
-- **2**: Errors detected (jobs over 10 minutes)  
-- **3**: Application error (file not found, parsing errors, etc.)
-
-## Error Handling
-
-The application handles various error conditions gracefully:
-
-- **Malformed log entries**: Skipped with warning message
-- **Missing START/END pairs**: Logged as incomplete jobs
-- **Day rollover**: Automatically calculates duration across midnight
-- **Duplicate process IDs**: Logs warning and uses most recent entry
-- **Empty or missing files**: Returns appropriate error messages
-
 ## Performance Considerations
 
 - **Memory Efficient**: Streams large log files without loading everything into memory
@@ -165,8 +146,8 @@ src/
 ├── main/java/com/madhusudhan/logmonitor/
 │   ├── LogmonitorApplication.java          # Main application class
 │   ├── model/
-│   │   ├── LogEntry.java                   # Log entry data model
-│   │   └── JobExecution.java               # Job execution data model  
+│   │   ├──-- LogEntry.java                   # Log entry data model
+│   │   └──-- JobExecution.java               # Job execution data model  
 │   └── service/
 │       ├── LogParser.java                  # CSV log file parser
 │       ├── JobTracker.java                 # Job lifecycle tracker
@@ -174,30 +155,3 @@ src/
 │       └── LogMonitorService.java          # Main orchestration service
 └── test/java/                              # Comprehensive test suite
 ```
-
-### Adding New Features
-
-1. **Custom Alert Thresholds**: Modify constants in `AlertService.java`
-2. **Additional Log Formats**: Extend `LogParser.java` to support new formats
-3. **Different Output Formats**: Add new report generators in `LogMonitorService.java`
-4. **Metrics Collection**: Integrate with monitoring systems through `AlertService.java`
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-Please ensure all tests pass and maintain code coverage above 90%.
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Contact
-
-Madhusudhan - madhusudhan@example.com
-
-Project Link: https://github.com/yourusername/logmonitor

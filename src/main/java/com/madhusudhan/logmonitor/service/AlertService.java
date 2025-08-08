@@ -4,14 +4,18 @@ import com.madhusudhan.logmonitor.model.JobExecution;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
- * Service responsible for generating alerts based on job execution durations.
- * Generates warnings for jobs exceeding 5 minutes and errors for jobs exceeding 10 minutes.
+ * Ths is the service responsible for generating alerts based on our job execution durations.
+ * 
+ * Generates:
+ * - Warnings for jobs exceeding 5 minutes and 
+ * - Errors for jobs exceeding 10 minutes.
  */
 @Service
 public class AlertService {
-    
+
     private static final long WARNING_THRESHOLD_MINUTES = 5;
     private static final long ERROR_THRESHOLD_MINUTES = 10;
 
@@ -26,11 +30,12 @@ public class AlertService {
         
         for (JobExecution job : completedJobs) {
             if (!job.isComplete()) {
-                continue; // Skip incomplete jobs
+                continue; // Skip incomplete jobs - we don't generate alerts for them
             }
             
             long durationMinutes = job.getDurationInMinutes();
             
+            // Generate alerts based on duration thresholds
             if (durationMinutes > ERROR_THRESHOLD_MINUTES) {
                 generateErrorAlert(job, durationMinutes);
                 summary.incrementErrorCount();
@@ -50,46 +55,44 @@ public class AlertService {
      * Generates an error alert for jobs exceeding 10 minutes.
      */
     private void generateErrorAlert(JobExecution job, long durationMinutes) {
-        System.err.printf("ERROR: Job '%s' (PID: %s) took %d minutes to complete (threshold: %d minutes). " +
-                "Start: %s, End: %s%n",
-                job.getJobDescription(),
-                job.getProcessId(),
-                durationMinutes,
-                ERROR_THRESHOLD_MINUTES,
-                job.getStartTime(),
-                job.getEndTime());
+        System.err.println(String.format(
+            "ERROR: Job '%s' (PID: %s) took %d minutes (threshold: %d). Start: %s, End: %s",
+            job.getJobDescription(),
+            job.getProcessId(),
+            durationMinutes,
+            ERROR_THRESHOLD_MINUTES,
+            job.getStartTime(),
+            job.getEndTime()
+        ));
     }
 
-    /**
-     * Generates a warning alert for jobs exceeding 5 minutes but under 10 minutes.
-     */
+    //Generates a warning alert for jobs exceeding 5 minutes but under 10 minutes.
+     
     private void generateWarningAlert(JobExecution job, long durationMinutes) {
-        System.out.printf("WARNING: Job '%s' (PID: %s) took %d minutes to complete (threshold: %d minutes). " +
-                "Start: %s, End: %s%n",
-                job.getJobDescription(),
-                job.getProcessId(),
-                durationMinutes,
-                WARNING_THRESHOLD_MINUTES,
-                job.getStartTime(),
-                job.getEndTime());
+        System.out.println(String.format(
+            "WARNING: Job '%s' (PID: %s) took %d minutes (threshold: %d). Start: %s, End: %s",
+            job.getJobDescription(),
+            job.getProcessId(),
+            durationMinutes,
+            WARNING_THRESHOLD_MINUTES,
+            job.getStartTime(),
+            job.getEndTime()
+        ));
     }
 
-    /**
-     * Generates an info alert for jobs completing within normal time.
-     */
+    //Generates an info alert for jobs completing within normal time.
     private void generateInfoAlert(JobExecution job, long durationMinutes) {
-        System.out.printf("INFO: Job '%s' (PID: %s) completed successfully in %d minutes. " +
-                "Start: %s, End: %s%n",
-                job.getJobDescription(),
-                job.getProcessId(),
-                durationMinutes,
-                job.getStartTime(),
-                job.getEndTime());
+        System.out.println(String.format(
+            "INFO: Job '%s' (PID: %s) completed successfully in %d minutes. Start: %s, End: %s",
+            job.getJobDescription(),
+            job.getProcessId(),
+            durationMinutes,
+            job.getStartTime(),
+            job.getEndTime()
+        ));
     }
 
-    /**
-     * Inner class to track alert summary statistics.
-     */
+    //Inner class to track alert summary statistics.
     public static class AlertSummary {
         private int warningCount = 0;
         private int errorCount = 0;
@@ -125,7 +128,7 @@ public class AlertService {
 
         @Override
         public String toString() {
-            return String.format("Alert Summary: %d total jobs, %d normal, %d warnings, %d errors",
+            return String.format("Alert Summary: %d TOTAL jobs, %d NORMAL, %d WARNINGS, %d ERRORS",
                     getTotalJobs(), normalCount, warningCount, errorCount);
         }
     }
