@@ -10,8 +10,6 @@ A Spring Boot application that monitors log files to track job execution times a
   - **INFO**: Jobs completing within 5 minutes
   - **WARNING**: Jobs taking longer than 5 minutes but under 10 minutes  
   - **ERROR**: Jobs taking longer than 10 minutes
-- **Robust Error Handling**: Gracefully handles malformed log entries, incomplete jobs, and day rollovers
-- **Comprehensive Testing**: Unit tests and integration tests with 90%+ code coverage
 
 ## Log File Format
 
@@ -36,8 +34,8 @@ The application handles both **scheduled tasks** and **background jobs**, automa
 
 ### Prerequisites
 
-- Java 17 or higher
-- Maven 3.6 or higher
+- Java 17 or higher (I am on 17)
+- Spring Boot (3.5)
 
 ### Building the Application
 
@@ -53,13 +51,7 @@ mvn clean package
 ### Running the Application
 
 ```bash
-# Run with default log file (logs.log)
-java -jar target/logmonitor-0.0.1-SNAPSHOT.jar
-
-# Run with custom log file
-java -jar target/logmonitor-0.0.1-SNAPSHOT.jar /path/to/your/logfile.log
-
-# Or using Maven
+# Using Maven - (the default logs.log will be used)
 mvn spring-boot:run
 
 # With custom log file using Maven
@@ -71,21 +63,22 @@ mvn spring-boot:run -Dspring-boot.run.arguments="/path/to/your/logfile.log"
 ```bash
 # Run all tests
 mvn test
-
-# Run tests with coverage report
-mvn test jacoco:report
 ```
 
 ## Application Architecture
 
 ### Core Components
+The whole application has just four main modules:
 
-1. **LogParser** - Parses CSV log files into structured LogEntry objects
-2. **JobTracker** - Tracks job lifecycle, pairing START/END events by process ID
-3. **AlertService** - Generates alerts based on job duration thresholds
-4. **LogMonitorService** - Main orchestrator that coordinates all components
+
+-  **LogParser** - Parses CSV log files into structured LogEntry objects
+- **JobTracker** - Tracks job lifecycle, pairing START/END events by process ID
+- **AlertService** - Generates alerts based on job duration thresholds
+- **LogMonitorService** - Main orchestrator that coordinates all components
 
 ### Data Models
+
+We use two classes as our model:
 
 - **LogEntry** - Represents a single log line (timestamp, description, status, process ID)
 - **JobExecution** - Represents a complete job with start/end times and calculated duration
@@ -122,6 +115,8 @@ The application provides detailed analysis of job patterns:
 
 ### Sample Analysis Output
 
+The output would be something lie this:
+
 ```
 --- Job Pattern Analysis ---
 Scheduled tasks: 35
@@ -131,15 +126,7 @@ Shortest job: scheduled task 032 (PID: 37980) - 0 minutes
 Average job duration: 8.2 minutes
 ```
 
-## Performance Considerations
-
-- **Memory Efficient**: Streams large log files without loading everything into memory
-- **Fast Processing**: Optimized algorithms for O(n) complexity
-- **Configurable Thresholds**: Warning and error thresholds can be easily modified
-
-## Development
-
-### Project Structure
+## Project Structure
 
 ```
 src/
